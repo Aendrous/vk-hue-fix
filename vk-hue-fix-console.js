@@ -1,7 +1,8 @@
 // Paste into DevTools Console in the TOP frame of the VK video page.
-// Applies hue-rotate(90deg) to the main visible <video>, including a video
-// inside a shadow root. Reload the page to undo. For permanent use, install
-// vk-hue-fix.user.js.
+// Applies the "Street" preset: hue-rotate(95deg) saturate(0.45) brightness(0.55)
+// to the main visible <video>, including a video inside a shadow root.
+// For dark interiors set ANGLE=-5, SATURATE=0.85, BRIGHTNESS=0.88 below.
+// Reload the page to undo. For permanent use, install vk-hue-fix.user.js.
 (() => {
   const ANGLE = 95;
   const SATURATE = 0.45;

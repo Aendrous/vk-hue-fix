@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         VK Video — hue-rotate color fix
 // @namespace    vk-hue-fix
-// @version      2.1.0
-// @description  Fixes the upload's hue shift and oversaturation/overbrightness on VK videos: applies hue-rotate + saturate + brightness to the main playing video. Works with shadow DOM, no iframe reloads.
+// @version      2.2.0
+// @description  VK Video color fix: scene presets (street/interior) for the upload's varying hue/saturation/brightness shift; applies hue-rotate + saturate + brightness to the main playing video. Shadow DOM, no iframe reloads.
 // @match        https://vkvideo.ru/*
 // @match        https://vk.com/video*
 // @grant        none
@@ -30,6 +30,11 @@
 
   // Auto-enable for the uploader/channel -234262894 (and its video-ext iframe URL).
   const AUTO_RE = /video-234262894_|oid=-?234262894|234262894.*456304769/;
+
+  const PRESETS = {
+    street: { angle: 95, saturate: 0.45, brightness: 0.55 },
+    interior: { angle: -5, saturate: 0.85, brightness: 0.88 }
+  };
 
   // Recommended values for the reference source
   // vkvideo.ru/video-221125343_456247264:
@@ -312,6 +317,28 @@
         updatePanel();
       });
       panel.appendChild(btn);
+
+      const presetDefs = [
+        { label: 'Улица', title: 'Светлая сцена: hue 95°, sat 0.45, bri 0.55', values: PRESETS.street },
+        { label: 'Интерьер', title: 'Тёмный интерьер: hue -5°, sat 0.85, bri 0.88', values: PRESETS.interior }
+      ];
+      for (const pd of presetDefs) {
+        const pb = document.createElement('button');
+        pb.type = 'button';
+        pb.textContent = pd.label;
+        pb.title = pd.title;
+        pb.style.cssText = 'padding:3px 7px;border:1px solid #666;border-radius:6px;background:#202020;color:#eee;font:inherit;cursor:pointer;';
+        pb.addEventListener('click', function () {
+          cfg.mode = 'on';
+          cfg.angle = pd.values.angle;
+          cfg.saturate = pd.values.saturate;
+          cfg.brightness = pd.values.brightness;
+          save();
+          ensure();
+          updatePanel();
+        });
+        panel.appendChild(pb);
+      }
 
       function addSlider(labelText, id, outId, min, max, step, prop, formatter, title) {
         const label = document.createElement('label');
